@@ -101,12 +101,12 @@ export default function Navbar() {
               animation: "bgShift 6s ease infinite",
             }}
           >
-            <span className="text-white font-extrabold text-lg">C</span>
+            <span className="text-white font-extrabold text-lg">FS</span>
           </div>
 
           <div className="hidden sm:flex flex-col leading-tight">
             <span className="font-semibold text-gray-900">
-              Compliance Suite
+              FinSafe
             </span>
             <span className="text-xs text-gray-500">
               KYC & AML Automation

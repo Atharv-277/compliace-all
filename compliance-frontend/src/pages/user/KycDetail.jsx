@@ -17,38 +17,29 @@ export default function KycDetail() {
       return;
     }
 
+    // 🔑 ML-DRIVEN STATUS MAPPING
+    const status =
+      submitted.final_status === "AUTO_APPROVED"
+        ? "Verified"
+        : submitted.final_status === "AUTO_REJECTED"
+        ? "Rejected"
+        : "Under Review";
+
     setKyc({
       userName: submitted.document_data?.name || "User",
-
-      status: submitted.final_status,
+      status,
+      riskScore: submitted.risk_score,
 
       documents: {
-        frontUrl: images.front,
-        addressProofUrl: images.address,
-        selfieUrl: images.selfie,
+        idProof: images.front,
+        addressProof: images.address,
+        selfie: images.selfie,
       },
 
       extracted: {
         name: submitted.document_data?.name || "—",
-
-        idNumber:
-          submitted.document_data?.pan ||
-          "—",
-
-        address:
-          submitted.document_data?.address ||
-          submitted.address_verification?.bill_address ||
-          "—",
-
-        rawOcrText:
-          submitted.document_data?.raw_text
-            ? submitted.document_data.raw_text
-            : JSON.stringify(submitted.document_data, null, 2),
-      },
-
-      faceMatch: {
-        score: submitted.selfie_verification?.similarity || 0,
-        verdict: submitted.selfie_verification?.status || "NOT_RUN",
+        idNumber: submitted.document_data?.pan || "—",
+        address: submitted.document_data?.address || "—",
       },
     });
 
@@ -56,7 +47,7 @@ export default function KycDetail() {
   }, [location.state]);
 
   if (loading) return <div className="p-6">Loading KYC…</div>;
-  if (!kyc) return <div className="p-6">No KYC data</div>;
+  if (!kyc) return <div className="p-6">No KYC data available</div>;
 
   return (
     <div className="min-h-screen bg-gray-50 p-6">
@@ -65,51 +56,76 @@ export default function KycDetail() {
         {/* HEADER */}
         <div>
           <h1 className="text-2xl font-bold">{kyc.userName}</h1>
-          <p className="text-sm text-gray-500">Status: {kyc.status}</p>
+          <p className="text-sm text-gray-500 mt-1">
+            KYC Status: <StatusBadge status={kyc.status} />
+          </p>
+          <p className="text-xs text-gray-400 mt-1">
+            System Risk Score: <strong>{kyc.riskScore}</strong>
+          </p>
+        </div>
+
+        {/* INFO NOTE */}
+        <div
+          className={`text-sm p-4 rounded ${
+            kyc.status === "Rejected"
+              ? "bg-red-50 text-red-700"
+              : kyc.status === "Verified"
+              ? "bg-green-50 text-green-700"
+              : "bg-blue-50 text-blue-700"
+          }`}
+        >
+          {kyc.status === "Verified" &&
+            "Your identity has been successfully verified by the system."}
+          {kyc.status === "Rejected" &&
+            "Your KYC was rejected due to high risk detected by the automated system."}
+          {kyc.status === "Under Review" &&
+            "Your documents are being reviewed due to medium risk."}
         </div>
 
         {/* DOCUMENTS */}
         <section className="bg-white p-6 rounded shadow">
           <h2 className="font-semibold mb-4">Uploaded Documents</h2>
-          <div className="grid grid-cols-3 gap-4">
-            <DocThumb title="ID Proof" src={kyc.documents.frontUrl} onView={setViewerSrc} />
-            <DocThumb title="Address Proof" src={kyc.documents.addressProofUrl} onView={setViewerSrc} />
-            <DocThumb title="Selfie" src={kyc.documents.selfieUrl} onView={setViewerSrc} />
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <DocThumb
+              title="ID Proof (PAN)"
+              src={kyc.documents.idProof}
+              onView={setViewerSrc}
+            />
+            <DocThumb
+              title="Address Proof"
+              src={kyc.documents.addressProof}
+              onView={setViewerSrc}
+            />
+            <DocThumb
+              title="Selfie"
+              src={kyc.documents.selfie}
+              onView={setViewerSrc}
+            />
           </div>
         </section>
 
-        {/* EXTRACTED DATA */}
+        {/* EXTRACTED DETAILS */}
         <section className="bg-white p-6 rounded shadow">
-          <h2 className="font-semibold mb-4">Extracted Information</h2>
-
-          <div className="grid grid-cols-2 gap-4">
-            <Field label="Name" value={kyc.extracted.name} />
-            <Field label="ID Number" value={kyc.extracted.idNumber} />
+          <h2 className="font-semibold mb-4">Extracted Details (OCR)</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Field label="Full Name" value={kyc.extracted.name} />
+            <Field label="ID Number (PAN)" value={kyc.extracted.idNumber} />
             <Field label="Address" value={kyc.extracted.address} />
           </div>
-
-          <pre className="mt-4 p-3 bg-gray-100 text-xs rounded overflow-auto">
-            {kyc.extracted.rawOcrText}
-          </pre>
-        </section>
-
-        {/* FACE MATCH */}
-        <section className="bg-white p-6 rounded shadow">
-          <h2 className="font-semibold mb-2">Face Verification</h2>
-          <p>
-            Similarity: {(kyc.faceMatch.score * 100).toFixed(2)}% —{" "}
-            {kyc.faceMatch.verdict}
-          </p>
         </section>
       </div>
 
       {/* IMAGE VIEWER */}
       {viewerSrc && (
         <div
-          className="fixed inset-0 bg-black/70 flex items-center justify-center"
+          className="fixed inset-0 bg-black/70 flex items-center justify-center z-50"
           onClick={() => setViewerSrc(null)}
         >
-          <img src={viewerSrc} alt="preview" className="max-h-[90vh]" />
+          <img
+            src={viewerSrc}
+            alt="preview"
+            className="max-h-[90vh] max-w-[90vw] rounded"
+          />
         </div>
       )}
     </div>
@@ -120,10 +136,17 @@ export default function KycDetail() {
 
 function DocThumb({ title, src, onView }) {
   return (
-    <div className="border rounded cursor-pointer" onClick={() => src && onView(src)}>
-      <div className="text-sm p-2 bg-gray-100">{title}</div>
+    <div
+      className="border rounded cursor-pointer hover:shadow"
+      onClick={() => src && onView(src)}
+    >
+      <div className="text-sm p-2 bg-gray-100 font-medium">{title}</div>
       <div className="h-40 flex items-center justify-center">
-        {src ? <img src={src} className="max-h-full" /> : <span>No file</span>}
+        {src ? (
+          <img src={src} alt={title} className="max-h-full" />
+        ) : (
+          <span className="text-sm text-gray-400">No file uploaded</span>
+        )}
       </div>
     </div>
   );
@@ -135,5 +158,20 @@ function Field({ label, value }) {
       <div className="text-xs text-gray-500">{label}</div>
       <div className="font-medium">{value || "—"}</div>
     </div>
+  );
+}
+
+function StatusBadge({ status }) {
+  const color =
+    status === "Verified"
+      ? "bg-green-100 text-green-700"
+      : status === "Rejected"
+      ? "bg-red-100 text-red-700"
+      : "bg-yellow-100 text-yellow-700";
+
+  return (
+    <span className={`px-2 py-1 rounded text-xs font-medium ${color}`}>
+      {status}
+    </span>
   );
 }

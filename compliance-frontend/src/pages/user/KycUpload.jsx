@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
+
 // KycUpload.jsx
 export default function KycUpload() {
   const [frontId, setFrontId] = useState(null);
@@ -9,8 +10,7 @@ export default function KycUpload() {
   const fileInputRefs = useRef({});
   const navigate = useNavigate();
   const [videoKyc, setVideoKyc] = useState(null);
-  const { kycResult, images } = location.state || {};
-
+  
 
 
   // helper: read file to dataURL for preview
