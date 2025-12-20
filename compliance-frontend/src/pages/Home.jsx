@@ -229,27 +229,65 @@ export default function Home() {
       </header>
 
       {/* HOW IT WORKS */}
-      <section id="how-it-works" className="py-20 bg-gray-50 scroll-mt-20">
-        <div className="max-w-7xl mx-auto px-6 lg:px-12">
-          <h2 className="text-3xl font-bold text-center mb-4">How it works</h2>
-          <p className="text-center text-gray-600 max-w-2xl mx-auto mb-10">Simple, automated flow that integrates into your onboarding.</p>
+      <section
+  id="how-it-works"
+  className="relative py-16 bg-gradient-to-b from-gray-50 to-white scroll-mt-20"
+>
+  <div className="max-w-7xl mx-auto px-6 lg:px-12">
+    {/* Heading */}
+    <div className="text-center max-w-2xl mx-auto mb-10">
+      <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-3">
+        How it works
+      </h2>
+      <p className="text-gray-600 text-sm">
+        A streamlined verification pipeline designed for modern compliance teams.
+      </p>
+    </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {steps.map((s, i) => (
-              <div
-                key={i}
-                className="p-6 bg-white rounded-xl border border-gray-100 shadow-sm hover:shadow-lg transition transform hover:-translate-y-2 motion-reduce:transform-none"
-              >
-                <div className="flex items-center justify-center w-12 h-12 rounded-md bg-gradient-to-tr from-sky-100 to-violet-50 text-sky-600 mb-4">
-                  {s.icon}
+    {/* Timeline */}
+    <div className="relative">
+      {/* Center line */}
+      <div className="hidden lg:block absolute left-1/2 top-0 h-full w-px bg-gray-200" />
+
+      <div className="space-y-8">
+        {steps.map((s, i) => (
+          <div
+            key={i}
+            className={`relative flex flex-col lg:flex-row items-center ${
+              i % 2 === 0 ? "lg:flex-row-reverse" : ""
+            }`}
+          >
+            {/* Content */}
+            <div className="lg:w-1/2 px-4">
+              <div className="bg-white rounded-xl border border-gray-100 p-6 shadow-sm hover:shadow transition">
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="flex items-center justify-center w-8 h-8 rounded-md bg-gradient-to-tr from-sky-500 to-violet-500 text-white text-sm font-semibold">
+                    {i + 1}
+                  </div>
+                  <h4 className="text-base font-semibold text-gray-900">
+                    {s.title}
+                  </h4>
                 </div>
-                <h4 className="font-semibold text-gray-900">{s.title}</h4>
-                <p className="text-sm text-gray-600 mt-2">{s.desc}</p>
+
+                <p className="text-gray-600 text-sm leading-relaxed">
+                  {s.desc}
+                </p>
               </div>
-            ))}
+            </div>
+
+            {/* Icon node */}
+            <div className="hidden lg:flex items-center justify-center w-10 h-10 rounded-full bg-white border border-gray-200 shadow-sm z-10">
+              <div className="text-sky-600 text-sm">{s.icon}</div>
+            </div>
+
+            <div className="lg:w-1/2" />
           </div>
-        </div>
-      </section>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
 
       {/* FEATURES */}
       <section id="features" className="py-20">
